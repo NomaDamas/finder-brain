@@ -239,6 +239,6 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") { if (mode === "tou
 // A slower computer gets fewer pixels until it keeps up.
 const LEVELS = [[1.5, 4], [1, 4], [1, 0], [.75, 0], [.55, 0]]; let level = 0, slow = 0, seen = 0;
 function pace(dt) { if (document.hidden || dt > .5) { slow = seen = 0; return; } slow += dt; if (++seen < 45) return; const mean = slow / seen; slow = seen = 0; if (mean > .027 && level < LEVELS.length - 1) { level++; const [r, samples] = LEVELS[level]; quality(r, samples); } }
-let last = performance.now(); (function loop(t) { const dt = Math.max(0, (t - last) / 1000); last = t; pace(dt); step(Math.min(.05, dt)); $("#count").style.opacity = performance.now() - note < (found ? 1e9 : 4000) ? 1 : 0; requestAnimationFrame(loop); })(last); tabs();
+let last = performance.now(); (function loop(t) { const dt = Math.max(0, (t - last) / 1000); last = t; pace(dt); step(Math.min(.05, dt)); $("#count").style.opacity = performance.now() - note < (found || document.body.classList.contains("busy") ? 1e9 : 4000) ? 1 : 0; requestAnimationFrame(loop); })(last); tabs();
 window.viewer = { search, become, start, finish, step, state: () => ({ mode, shape, found, level, dots: T, files: N, moving: !!move, ratio: renderer.getPixelRatio(), lit: lit.array.reduce((a, b) => a + b, 0) }), dotOf: (i) => onScreen(dotOf(i, shape), shape, now), tags: () => tags };
 document.documentElement.dataset.ready = "1"; if (Q.get("q")) { $("#q").value = Q.get("q"); search(Q.get("q")); } // a question can come in the address
