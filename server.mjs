@@ -1,11 +1,12 @@
-// Draws the files Dazzi has already indexed on this Mac, and lights the ones that match a question.
-// Uses only Node and the search tool inside Dazzi.app. Reads the index, writes nothing, listens on this Mac only.
+// Draws the files Dazzi has already indexed on this computer, and lights the ones that match a question.
+// Uses only Node and the search tool inside Dazzi. Reads the index, writes nothing, listens on this computer only.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CLI, NODE, opener, RESTART, TOOLS, toolEnv } from "./dazzi.mjs";
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "app"), PORT = Number(process.env.PORT ?? 4791);
 const MAX_FILES = 1200, MAX_PER_FOLDER = 190, MAX_FOLDERS = 12, MAX_PASSAGES = 6; // the brain has 12 areas with 203 or more places each
@@ -15,9 +16,7 @@ const ASK_FOR = 12, BEST = 8, NEAR_BEST = 0.35;
 const stop = (text) => { console.error(`\n${text}\n`); process.exit(1); };
 const json = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return null; } };
 
-const APP = [process.env.DAZZI_APP, "/Applications/Dazzi.app", join(homedir(), "Applications/Dazzi.app")].find((p) => p && existsSync(p));
-if (!APP) stop("Dazzi.app was not found. Install it from https://dazziapp.com/download/ and open it once.");
-const TOOLS = join(APP, "Contents/Resources/tools"), NODE = join(TOOLS, "node/bin/node"), CLI = join(TOOLS, "librarian/dist/cli/index.js");
+if (!TOOLS) stop("Dazzi was not found. Install it from https://dazziapp.com/download/ and open it once.");
 const HOME = process.env.AUTORAG_HOME || json(join(homedir(), ".autorag/home-location.json"))?.home || join(homedir(), ".autorag");
 const config = json(process.env.AUTORAG_CONFIG || join(HOME, "config.json"));
 if (!config) stop("Dazzi has not been set up yet. Open Dazzi, choose your folders, and wait until it has read them.");
@@ -73,7 +72,7 @@ if (drawn.files.length < 2) stop("Dazzi has indexed fewer than two files. Add a 
 const plain = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 function search(q) {
   return new Promise((done, fail) => {
-    const run = spawn(NODE, [CLI, "lite", "retrieve", q, "--json", "--top-k", String(ASK_FOR)], { env: { ...process.env, AUTORAG_HOME: HOME, PATH: [join(TOOLS, "node/bin"), join(TOOLS, "bin"), process.env.PATH].join(":") }, stdio: ["ignore", "pipe", "pipe"] }), out = [], err = [];
+    const run = spawn(NODE, [CLI, "lite", "retrieve", q, "--json", "--top-k", String(ASK_FOR)], { env: toolEnv({ AUTORAG_HOME: HOME }), stdio: ["ignore", "pipe", "pipe"], windowsHide: true }), out = [], err = [];
     const late = setTimeout(() => run.kill(), 60000); run.stdout.on("data", (d) => out.push(d)); run.stderr.on("data", (d) => err.push(d)); run.on("error", fail);
     run.on("close", () => { clearTimeout(late); let r; try { r = JSON.parse(Buffer.concat(out)); } catch { return fail(new Error(Buffer.concat(err).toString().slice(0, 400) || "Dazzi's search gave no answer")); }
       const top = r.results?.[0]?.score ?? 0, seen = new Map(), asked = new Set(plain(q).split(" ").filter((w) => w.length > 2));
@@ -93,5 +92,5 @@ const server = createServer(async (req, res) => {
   let at; try { at = normalize(join(HERE, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname))); } catch { return send(400, "text/plain", "no"); }
   if (!at.startsWith(HERE + sep) || !TYPE[extname(at)] || !existsSync(at)) return send(404, "text/plain", "not found"); send(200, TYPE[extname(at)], readFileSync(at));
 });
-server.on("error", (e) => stop(e.code === "EADDRINUSE" ? `Port ${PORT} is in use. Try: PORT=4800 bash start.sh` : e.message));
-server.listen(PORT, "127.0.0.1", () => { const url = `http://127.0.0.1:${PORT}/`; console.log(`${drawn.files.length} of ${drawn.total} files drawn. Open ${url}\nPress Control-C to stop.`); if (!process.env.NO_OPEN) spawn("open", [url], { stdio: "ignore" }); });
+server.on("error", (e) => stop(e.code === "EADDRINUSE" ? `Port ${PORT} is in use. Try: ${RESTART}` : e.message));
+server.listen(PORT, "127.0.0.1", () => { const url = `http://127.0.0.1:${PORT}/`; console.log(`${drawn.files.length} of ${drawn.total} files drawn. Open ${url}\nPress Control-C to stop.`); if (!process.env.NO_OPEN) spawn(...opener(url), { stdio: "ignore", windowsHide: true }); });

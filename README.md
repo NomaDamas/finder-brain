@@ -2,17 +2,19 @@
 
 Your files as a sunflower that turns into a brain. Ask a question and the files that match it light up.
 
-It draws what [Dazzi](https://dazziapp.com/) has already read on your Mac. This is a separate viewer, not a screen inside Dazzi.
+It draws what [Dazzi](https://dazziapp.com/) has already read on your computer. This is a separate viewer, not a screen inside Dazzi.
 
 ## Build yours
 
-You need a Mac with Apple silicon.
+You need a Mac with Apple silicon or a Windows PC (x64).
 
 1. [Download Dazzi](https://dazziapp.com/download/), open it and choose the folders it may read. Leave it open until it has read them. Thousands of files take a while.
 2. Download this repository (**Code**, then **Download ZIP**) and unzip it.
-3. Open **Terminal**. Type `bash` and a space, drag `start.sh` from the unzipped folder into the window, and press Return.
+3. Start it:
+    - **Mac:** open **Terminal**. Type `bash` and a space, drag `start.sh` from the unzipped folder into the window, and press Return.
+    - **Windows:** double-click `start.bat` in the unzipped folder. If Windows asks whether to run it, that is because the file came from the internet.
 
-Your browser opens with your own files in it. Nothing else has to be installed. Press Control-C in Terminal to stop.
+Your browser opens with your own files in it. Nothing else has to be installed. To stop, press Control-C in that window or close it.
 
 ## Use it
 
@@ -30,17 +32,17 @@ Your browser opens with your own files in it. Nothing else has to be installed. 
 
 ## Your files
 
-- It reads the index Dazzi keeps on your Mac. It doesn't open, change or copy your files, and it saves nothing.
-- The page is served to your own Mac only, and it loads nothing from the internet.
+- It reads the index Dazzi keeps on your computer. It doesn't open, change or copy your files, and it saves nothing.
+- The page is served to your own computer only, and it loads nothing from the internet.
 - Questions go to the search tool inside Dazzi, which follows your Dazzi settings.
 - Your file names are on the screen. Check them before you film it.
 
 ## If it does not start
 
 - *Dazzi has not finished reading your files yet*: leave Dazzi open longer, then try again.
-- *Port 4791 is in use*: type `PORT=4800 ` before `bash`.
+- *Port 4791 is in use*: on a Mac, type `PORT=4800 ` before `bash`. On Windows, open Command Prompt in the folder, type `set PORT=4800`, then `start.bat`.
 
-Tested with Dazzi 0.10.0 and 0.10.4 on macOS 27. A later version of Dazzi may store its index differently.
+Tested with Dazzi 0.10.0 and 0.10.4 on macOS 27, and 0.10.4 on Windows Server 2025 (x64). A later version of Dazzi may store its index differently.
 
 ## License
 

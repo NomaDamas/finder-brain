@@ -5,4 +5,4 @@ for app in "$DAZZI_APP" /Applications/Dazzi.app "$HOME/Applications/Dazzi.app"; 
   node="$app/Contents/Resources/tools/node/bin/node"
   [ -n "$app" ] && [ -x "$node" ] && exec "$node" server.mjs
 done
-echo "Dazzi.app was not found. Install it from https://dazziapp.com/download/ and open it once."; exit 1
+echo "Dazzi was not found. Install it from https://dazziapp.com/download/ and open it once."; exit 1
