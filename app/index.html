@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Finder brain</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Pretendard;src:url(./PretendardVariable.woff2) format("woff2");font-weight:45 920}
+:root{--ink:#f5f5f7;--body:#d1d1d6;--muted:#98989d;--card:rgba(44,44,46,.985);--edge:rgba(255,255,255,.12);--shadow:0 10px 30px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.24);--accent:#0a84ff;--accent-text:#409cff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#060605;overflow:hidden}body{color:var(--ink);font:500 14px/1.4 Pretendard,-apple-system,system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block}
+#ask,#side,.lb,#count{background:var(--card);border:1px solid var(--edge)}#ask,#side,.open{box-shadow:var(--shadow)}
+#ask{position:fixed;left:50%;top:28px;transform:translateX(-50%);width:min(600px,60vw);display:flex;align-items:center;gap:12px;padding:9px 10px 9px 18px;border-radius:18px}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 18px/1.3 Pretendard,sans-serif;caret-color:var(--accent)}#q::placeholder{color:var(--muted)}
+#send{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);display:grid;place-items:center;cursor:pointer}#send svg{width:56%;height:56%}
+#side{position:fixed;left:24px;top:28px;width:208px;padding:14px 10px;border-radius:14px}#side p{margin:0 8px 8px;color:var(--muted);font-size:12px}
+#folders{list-style:none;margin:0;padding:0}#folders li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;cursor:default}#folders li span:last-child{margin-left:auto;color:var(--muted)}#folders li.on{background:var(--accent)}#folders li.on span:last-child{color:#fff}#folders li.off{opacity:.4}
+.fo{width:1.25em;height:1.02em;flex:none}
+#labels,#wires{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#wires line{stroke:rgba(245,245,247,.5);stroke-width:1.5}
+.lb{position:absolute;display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:.42em .6em .42em .48em;border-radius:.62em;font-weight:600;transform:translate(16px,-50%)}.lb.left{transform:translate(calc(-100% - 16px),-50%)}
+.lb small{font:500 .84em/1 Pretendard,sans-serif;color:var(--muted)}
+.ic{width:1.45em;height:1.45em;border-radius:.36em;display:grid;place-items:center;color:#fff;flex:none}.ic b{font-size:.76em;font-weight:750;line-height:1}
+.no{min-width:1.5em;height:1.5em;padding:0 .4em;border-radius:.38em;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.82em;font-weight:700;margin-left:.1em}
+.pt{position:absolute;display:flex;align-items:center;gap:.4em;transform:translate(-50%,-50%);font-weight:600;color:var(--body);text-shadow:0 1px 6px #000}
+.lb.open{display:block;white-space:normal;width:360px;padding:16px 18px;border-radius:16px;transform:translate(20px,-30px)}.open .hd{display:flex;align-items:center;gap:.5em}.open .cap{margin:.9em 0 .3em;color:var(--muted);font-size:.8em;font-weight:600}.open p{margin:0;font-weight:500;line-height:1.42}
+#count{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);padding:.5em .95em;border-radius:99px;font-weight:600;opacity:0;white-space:nowrap}#count b{color:var(--accent-text);font-weight:700}
+.film #side{display:none}.film #ask{top:38px;width:850px;padding:15px 16px 15px 32px;border-radius:30px;gap:16px}.film #q{font-size:36px;letter-spacing:-.01em}.film #send{width:54px;height:54px}
+.film .lb{font-size:24px}.film .pt{font-size:21px}.film #count{bottom:52px;font-size:30px}.film .lb.open{transform:translate(52px,-34px);width:580px;padding:24px 26px;border-radius:24px;font-size:26px}.film .open p{font-size:32px}
+#labels .lb.hit,#labels .lb.open{pointer-events:auto;cursor:pointer}#key{position:fixed;left:32px;bottom:26px;margin:0;color:var(--muted);font-size:12px}.film #key{display:none}.busy #send{opacity:.45}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/addons/"}}</script></head>
+<body><div id="side"><p></p><ul id="folders"></ul></div>
+<svg id="wires"></svg><div id="labels"></div><form id="ask"><input id="q" placeholder="Ask Dazzi anything" autocomplete="off" spellcheck="false" aria-label="Ask Dazzi anything"><button id="send" aria-label="Ask"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V2.500M3 7.300L8 2.300l5 5"/></svg></button></form><div id="count" role="status"></div><p id="key">B: flower or brain. Click a file to read it. Esc: back.</p>
+<script type="module" src="./view.js"></script></body></html>
