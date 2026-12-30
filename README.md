@@ -23,9 +23,9 @@ Dazzi can read the chats that coding AIs keep on your computer: Claude Code, Cod
 1. In Dazzi, open **Settings**, then **All Connections**, and connect **AI Sessions**. Choose which AIs it may read. Leave Dazzi open until it has read them.
 2. Start this viewer again. Every AI becomes a petal, and an area of the brain.
 
-On a Mac with less than 16 GB of memory, or a PC without an NVIDIA graphics card, Dazzi 0.10.4 reads your chats but can't search them. This viewer then looks up the words of your question itself. The step below doesn't work there yet.
+On a computer with less than 16 GB of memory, or a PC without an NVIDIA graphics card, Dazzi 0.10.4 reads your chats but can't search them. This viewer then looks up the words of your question itself. The step below doesn't work there yet.
 
-To let the AIs look things up in each other's chats, open **Settings**, then **External Agent Access** in Dazzi, and connect each one there.
+To let the AIs look things up in each other's chats, open **Settings**, then **Connect external agents** in Dazzi. Copy the prompt for each AI and paste it into that AI.
 
 ## Use it
 

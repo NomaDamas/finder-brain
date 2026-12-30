@@ -87,7 +87,7 @@ const plain = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 // the words of a question that can tell something; Korean and the like are found inside longer words too
 const WIDE = /[^\x00-\x7f]/, wordsOf = (q) => [...new Set(plain(q).split(" "))].filter((w) => w.length > (WIDE.test(w) ? 1 : 2) && !SMALL.has(w));
 const has = (text, set, w) => set.has(w) || (WIDE.test(w) && text.includes(w)), count = (words, t) => { const text = plain(t), set = new Set(text.split(" ")); return words.filter((w) => has(text, set, w)).length; };
-// Dazzi 0.10.4 can't search AI chats where it indexes words only: a Mac with less than 16 GB of memory, a PC without an NVIDIA graphics card. Then the words are looked up here: rare words count more.
+// Dazzi 0.10.4 can't search AI chats where it indexes words only: less than 16 GB of memory, or a PC without an NVIDIA graphics card. Then the words are looked up here: rare words count more.
 let read; function searchChats(words) {
   read ??= [...CHATS.values()].map((c) => { const said = turnsOf(c.text).join("\n\n"), text = plain(`${c.name} ${said}`); return { path: c.path, content: `${c.name}\n${said}`, text, set: new Set(text.split(" ")) }; });
   const rare = words.map((w) => [w, read.filter((c) => has(c.text, c.set, w)).length]).filter(([, n]) => n).map(([w, n]) => [w, Math.log(1 + read.length / n)]);
