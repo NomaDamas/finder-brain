@@ -1,10 +1,12 @@
 // Where Dazzi and its search tool live on this computer. The same tools ship in the Mac app and the Windows app.
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
 const WINDOWS = process.platform === "win32";
-const USUAL = WINDOWS ? [join(process.env.LOCALAPPDATA || join(homedir(), "AppData/Local"), "Programs/Dazzi")] : ["/Applications/Dazzi.app", join(homedir(), "Applications/Dazzi.app")];
+// the Windows installer names its folder itself, so look for the program instead of the folder name
+const programs = () => { const at = join(process.env.LOCALAPPDATA || join(homedir(), "AppData/Local"), "Programs"); try { return readdirSync(at).map((d) => join(at, d)).filter((d) => existsSync(join(d, "Dazzi.exe"))); } catch { return []; } };
+const USUAL = WINDOWS ? programs() : ["/Applications/Dazzi.app", join(homedir(), "Applications/Dazzi.app")];
 const toolsIn = (app) => join(app, WINDOWS ? "resources/tools" : "Contents/Resources/tools");
 const APP = [process.env.DAZZI_APP, ...USUAL].find((app) => app && existsSync(toolsIn(app)));
 

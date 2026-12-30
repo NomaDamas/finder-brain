@@ -7,7 +7,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Without Dazzi, start.bat says what to install
         shell: cmd
         run: |
@@ -19,12 +19,13 @@ jobs:
         shell: pwsh
         run: |
           curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP\dazzi.exe" https://dazziapp.com/download/windows
-          Get-AuthenticodeSignature "$env:RUNNER_TEMP\dazzi.exe" | Format-List Status, SignerCertificate
           (Get-Item "$env:RUNNER_TEMP\dazzi.exe").VersionInfo.ProductVersion
           Start-Process "$env:RUNNER_TEMP\dazzi.exe" -ArgumentList "/S" -Wait
-          Get-ChildItem "$env:LOCALAPPDATA\Programs\Dazzi\resources\tools" | Select-Object Name
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs\*\Dazzi.exe"
+          "Installed in $($app.DirectoryName)"
+          "NODE=$($app.DirectoryName)\resources\tools\node\node.exe" >> $env:GITHUB_ENV
       - name: Draw and search made-up files
         shell: pwsh
         run: |
-          & "$env:LOCALAPPDATA\Programs\Dazzi\resources\tools\node\node.exe" test/smoke.mjs
+          & $env:NODE test/smoke.mjs
           exit $LASTEXITCODE
