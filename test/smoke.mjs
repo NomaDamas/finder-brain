@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CLI, NODE, toolEnv } from "../dazzi.mjs";
+import { CLI, NODE, TOOLS, toolEnv } from "../dazzi.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), WINDOWS = process.platform === "win32", PORT = process.env.PORT ?? "4877", AT = `http://127.0.0.1:${PORT}`;
 const FILES = {
@@ -34,7 +34,11 @@ try {
   mkdirSync(home); tool("init", "--search-paths", ["Meetings", "Mail", "Invoices", "Research"].map((d) => join(box, "files", d)).join(","), "--workspace", join(box, "work"));
   { const p = join(home, "config.json"), c = JSON.parse(readFileSync(p, "utf8")), from = (d) => [join(box, "sessions", d)]; // only these three folders are read, never the chats of the person who runs this
     writeFileSync(p, JSON.stringify({ ...c, datasources: { wombat: { connector: { agents: ["claude-code", "codex", "gemini"], sources: { "claude-code": from("claude"), codex: from("codex"), gemini: from("gemini") } } } } })); }
+  if (process.env.LOW_SPEC) { // LOW_SPEC=1: chats are indexed as on a Mac with 8 GB of memory, where Dazzi 0.10.4 cannot search them
+    mkdirSync(join(data, "mirror"), { recursive: true }); const r = spawnSync(join(TOOLS, "bin", WINDOWS ? "minsync.exe" : "minsync"), ["init", "--quiet"], { cwd: join(data, "mirror"), env: toolEnv({ MINSYNC_HARDWARE_OVERRIDE: JSON.stringify({ os: "macos", arch: "aarch64", cores: 8, total_ram_bytes: 8 * 2 ** 30 }) }), encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`minsync init: ${r.stderr}`); }
   tool("refresh");
+  { const r = JSON.parse(tool("retrieve", "signup button", "--json", "--top-k", "12")), blind = (r.unsearched ?? []).some((u) => u.surface === "wombat"); console.log(`note Dazzi ${blind ? "can't search" : "searches"} AI chats itself here`); if (process.env.LOW_SPEC) check("LOW_SPEC takes Dazzi's own chat search away", blind); }
   viewer = WINDOWS ? spawn("cmd", ["/c", "start.bat"], { cwd: ROOT, env: { ...process.env, ...env } }) : spawn("bash", ["start.sh"], { cwd: ROOT, env: { ...process.env, ...env } });
   let said = ""; for (const s of [viewer.stdout, viewer.stderr]) s.on("data", (d) => { said += d; });
   for (let i = 0; i < 100 && !said.includes("Open http") && viewer.exitCode === null; i++) await new Promise((r) => setTimeout(r, 200));

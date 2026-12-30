@@ -84,17 +84,27 @@ if (drawn.files.length < 2) stop("Dazzi has indexed fewer than two files or AI c
 
 const SMALL = new Set("the and for was were are but not you your what why how who when where did does has have had with that this from into about".split(" ")); // too common to tell anything about a match
 const plain = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// the words of a question that can tell something; Korean and the like are found inside longer words too
+const WIDE = /[^\x00-\x7f]/, wordsOf = (q) => [...new Set(plain(q).split(" "))].filter((w) => w.length > (WIDE.test(w) ? 1 : 2) && !SMALL.has(w));
+const has = (text, set, w) => set.has(w) || (WIDE.test(w) && text.includes(w)), count = (words, t) => { const text = plain(t), set = new Set(text.split(" ")); return words.filter((w) => has(text, set, w)).length; };
+// Dazzi 0.10.4 can't search AI chats where it indexes words only: a Mac with less than 16 GB of memory, a PC without an NVIDIA graphics card. Then the words are looked up here: rare words count more.
+let read; function searchChats(words) {
+  read ??= [...CHATS.values()].map((c) => { const said = turnsOf(c.text).join("\n\n"), text = plain(`${c.name} ${said}`); return { path: c.path, content: `${c.name}\n${said}`, text, set: new Set(text.split(" ")) }; });
+  const rare = words.map((w) => [w, read.filter((c) => has(c.text, c.set, w)).length]).filter(([, n]) => n).map(([w, n]) => [w, Math.log(1 + read.length / n)]);
+  const best = read.map((c) => ({ c, v: rare.reduce((t, [w, v]) => t + (has(c.text, c.set, w) ? v : 0), 0) })).filter((x) => x.v).sort((a, b) => b.v - a.v).slice(0, ASK_FOR);
+  return best.map(({ c, v }) => ({ score: v / best[0].v, content: c.content, metadata: { sessionKey: c.path } }));
+}
 function search(q) {
   return new Promise((done, fail) => {
     const run = spawn(NODE, [CLI, "lite", "retrieve", q, "--json", "--top-k", String(ASK_FOR)], { env: toolEnv({ AUTORAG_HOME: HOME }), stdio: ["ignore", "pipe", "pipe"], windowsHide: true }), out = [], err = [];
     const late = setTimeout(() => run.kill(), 60000); run.stdout.on("data", (d) => out.push(d)); run.stderr.on("data", (d) => err.push(d)); run.on("error", fail);
     run.on("close", () => { clearTimeout(late); let r; try { r = JSON.parse(Buffer.concat(out)); } catch { return fail(new Error(Buffer.concat(err).toString().slice(0, 400) || "Dazzi's search gave no answer")); }
-      const asked = new Set(plain(q).split(" ").filter((w) => w.length > (/[^\x00-\x7f]/.test(w) ? 1 : 2) && !SMALL.has(w))), said = (x) => { const text = plain(x.content), t = new Set(text.split(" ")); return [...asked].filter((w) => t.has(w) || (/[^\x00-\x7f]/.test(w) && text.includes(w))).length; }, kind = (x) => Boolean(x.metadata?.sessionKey);
+      const asked = wordsOf(q), said = (x) => count(asked, x.content), kind = (x) => Boolean(x.metadata?.sessionKey);
       // Files and chats are scored apart, so the best of each is 1 even when it has nothing to do with the question. If only one of them has a word of the question, the other stays dark.
-      let hits = r.results ?? []; const word = new Set(hits.filter(said).map(kind)); if (word.size === 1) hits = hits.filter((x) => word.has(kind(x))); hits.sort((a, b) => b.score - a.score || said(b) - said(a));
+      let hits = [...(r.results ?? []), ...((r.unsearched ?? []).some((u) => u.surface === "wombat") ? searchChats(asked) : [])]; const word = new Set(hits.filter(said).map(kind)); if (word.size === 1) hits = hits.filter((x) => word.has(kind(x))); hits.sort((a, b) => b.score - a.score || said(b) - said(a));
       const top = hits[0]?.score ?? 0, seen = new Map();
       for (const x of hits) { const path = x.metadata?.virtualPath ?? x.metadata?.sessionKey; if (!(path in folderOf) || x.score < top * NEAR_BEST || x.score <= 0) continue; if (!seen.has(path) && seen.size < BEST) seen.set(path, []); seen.get(path)?.push(x.content); }
-      done([...seen].map(([path, found]) => { const passages = passagesOf(path), text = plain(found.join(" ")), hit = passages.map((p, i) => ({ i, in: text.includes(plain(p)), n: plain(p).split(" ").filter((w) => asked.has(w)).length })).filter((p) => p.in).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 3); return { path, name: nameOf(path), folder: folderOf[path], chat: CHATS.has(path), passages: (hit.length ? hit.map((p) => passages[p.i]) : [found[0].split("\n").slice(1).join("\n").trim().slice(0, 420) || nameOf(path)]) }; })); });
+      done([...seen].map(([path, found]) => { const passages = passagesOf(path), text = plain(found.join(" ")), hit = passages.map((p, i) => ({ i, in: text.includes(plain(p)), n: count(asked, p) })).filter((p) => p.in).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 3); return { path, name: nameOf(path), folder: folderOf[path], chat: CHATS.has(path), passages: (hit.length ? hit.map((p) => passages[p.i]) : [found[0].split("\n").slice(1).join("\n").trim().slice(0, 420) || nameOf(path)]) }; })); });
   });
 }
 
