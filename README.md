@@ -41,7 +41,7 @@ There are two looks of the same files and chats. **Blue look** and **Gold look**
 ## What you are looking at
 
 - One bright dot is one file or one chat. In the gold look the small dots around it are its paragraphs, or what was said. In the blue look they are its words: with many words one dot stands for several, with few a word has several dots. A petal, or an area of the brain, is a folder or an AI.
-- Only up to 1,200 files and chats are drawn, the newest of each folder and AI. Questions still search all of them, and a match that was not drawn takes a dot of its folder or AI.
+- Only up to 1,200 files and chats are drawn, and up to 190 of one folder or AI, the newest first. Questions still search all of them, and a match that was not drawn takes a dot of its folder or AI.
 - What lights up are search results, at most 8. No AI model writes an answer here. For an answer with sources, ask in Dazzi itself.
 - The brain and the other shapes are only shapes. Which folder lands in which area means nothing. The light sweeping across, the thin lines, the sparks, the folds of the brain and the metal rings are decoration.
 
