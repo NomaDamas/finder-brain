@@ -1,6 +1,6 @@
 # Finder brain
 
-Your files and your AI chats as a sunflower that turns into a brain. Ask a question and what matches it lights up.
+Your files and your AI chats as a sunflower that turns into a brain, or as a blue brain that turns into DNA, a black hole, a galaxy and a globe. Ask a question and what matches it lights up.
 
 It draws what [Dazzi](https://dazziapp.com/) has already read on your computer. This is a separate viewer, not a screen inside Dazzi.
 
@@ -31,15 +31,19 @@ To let the AIs look things up in each other's chats, open **Settings**, then **C
 
 - Type a question and press Return. The first light takes a few seconds.
 - Click a name to read the part that matched. Esc goes back.
-- Press B to switch between the flower and the brain.
 - Drag to turn it, scroll to zoom, point at a dot to see which file or chat it is.
+
+There are two looks of the same files and chats. **Blue look** and **Gold look** at the bottom of the page switch between them.
+
+- **Gold:** press B to switch between the flower and the brain.
+- **Blue:** pick a shape at the bottom, or press 1 to 5. **Tour** (or T) shows all five in 17 seconds with nothing else on the screen. Esc stops it.
 
 ## What you are looking at
 
-- One bright dot is one file or one chat. The small dots around it are its paragraphs, or what was said. A petal, or an area of the brain, is a folder or an AI.
-- Only up to 1,200 files and chats are drawn, the newest of each folder and AI. Questions still search all of them, and a match that was not drawn takes a dot of its folder or AI.
+- One bright dot is one file or one chat. In the gold look the small dots around it are its paragraphs, or what was said. In the blue look they are its words: with many words one dot stands for several, with few a word has several dots. A petal, or an area of the brain, is a folder or an AI.
+- Only up to 1,200 files and chats are drawn, and up to 190 of one folder or AI, the newest first. Questions still search all of them, and a match that was not drawn takes a dot of its folder or AI.
 - What lights up are search results, at most 8. No AI model writes an answer here. For an answer with sources, ask in Dazzi itself.
-- The brain is a shape. Which folder lands in which area means nothing, and the light sweeping across is decoration.
+- The brain and the other shapes are only shapes. Which folder lands in which area means nothing. The light sweeping across, the thin lines, the sparks, the folds of the brain and the metal rings are decoration.
 
 ## Your files
 
@@ -61,7 +65,8 @@ The viewer is [MIT](LICENSE). The parts below keep their own licenses.
 
 ## Credits
 
-- Brain shape: ICBM 152 2009a, McConnell Brain Imaging Centre, McGill University (`app/BRAIN-NOTICE.txt`)
+- Brain shape: ICBM 152 2009a, McConnell Brain Imaging Centre, McGill University (`app/BRAIN-NOTICE.txt`), in both looks
 - [three.js](https://threejs.org/), MIT (`app/three/LICENSE`)
 - [Pretendard](https://github.com/orioncactus/pretendard), SIL Open Font License (`app/Pretendard-OFL.txt`)
 - Inspired by karbyvisuals' [Obsidian LARP](https://www.instagram.com/reel/DhC7ZFvRny1/)
+- The blue look is inspired by emra.krius' [AI Brain](https://www.instagram.com/reel/DhTuITPC-1S/)

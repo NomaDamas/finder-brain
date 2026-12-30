@@ -25,6 +25,8 @@ const CHATS = {
 };
 const box = mkdtempSync(join(tmpdir(), "finder-brain-")), home = join(box, "home"), data = join(box, "chats"), env = { AUTORAG_HOME: home, WOMBAT_DATA_DIR: data, PORT, NO_OPEN: "1" };
 const failed = []; const check = (what, ok, saw = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${what}${ok ? "" : ` ${JSON.stringify(saw)}`}`); if (!ok) failed.push(what); };
+// waits without stopping this process: while it stands still, the connection to the viewer goes stale and the next request fails
+const run = (file, args, timeout) => new Promise((done) => { const p = spawn(file, args, { timeout }), out = { stdout: "", stderr: "" }; for (const k of ["stdout", "stderr"]) { p[k].setEncoding("utf8"); p[k].on("data", (d) => { out[k] += d; }); } p.on("error", (e) => { out.stderr += e; done(out); }); p.on("close", () => done(out)); });
 const get = async (path) => { const r = await fetch(AT + path); return { status: r.status, body: await r.text() }; };
 const tool = (...args) => { const r = spawnSync(NODE, [CLI, "lite", ...args], { cwd: box, env: toolEnv(env), encoding: "utf8", timeout: 240000 }); if (r.status !== 0) throw new Error(`lite ${args[0]} exited ${r.status}\n${r.stdout}\n${r.stderr}`); return r.stdout; };
 let viewer;
@@ -50,8 +52,12 @@ try {
   check("their text was found", drawn.files.every((f) => f.passages.join(" ") !== f.name && f.passages[0].length > 5), drawn.files.map((f) => f.passages[0]));
   for (const [q, want] of [["pet deposit for the cat", "lease renewal.txt"], ["espresso beans invoice", "tarn-coffee.md"], ["회의실 대여료", "회의실 대여.md"], ["clicks on the signup button", "why does the signup button do nothing"], ["결제 재시도 간격", "결제 재시도는 몇 번으로 정했지"], ["dragon speed", "make the dragon slower"]]) { const r = JSON.parse((await get(`/ask?q=${encodeURIComponent(q)}`)).body); check(`"${q}" lights ${want}`, r.evidence?.[0]?.name === want, r); }
   check("the page is served", (await get("/")).status === 200 && (await get("/three/build/three.module.js")).status === 200);
+  check("the blue look is served", (await get("/blue/")).body.includes("blue.js") && (await get("/blue/brain.bin.gz")).status === 200 && (await get("/")).body.includes('href="./blue/"'));
+  if (process.env.BROWSER) { // BROWSER=<path of Chrome or Edge>: open the blue look in it, ask, and read the page it ends up with
+    const r = await run(process.env.BROWSER, ["--headless=new", "--no-first-run", `--user-data-dir=${join(box, "browser")}`, "--window-size=1280,800", ...(process.env.BROWSER_ARGS ?? "").split(" ").filter(Boolean), "--virtual-time-budget=15000", "--dump-dom", `${AT}/blue/?still&q=${encodeURIComponent("clicks on the signup button")}`], 180000), dom = r.stdout, html = /<html[^>]*>/.exec(dom)?.[0] ?? "";
+    check("the blue look draws without an error", html.includes('data-ready="1"') && !html.includes("data-error"), html || r.stderr.slice(-600)); check("the blue look names the chat that matches", /class="tag"[^>]*>.*?why does the signup button do nothing/s.test(dom), /<div id="count"[^>]*>.*?<\/div>/s.exec(dom)?.[0]); }
   for (const p of ["/..%2f..%2fserver.mjs", "/..%5c..%5cserver.mjs", "/..%5cdazzi.mjs"]) { const r = await get(p); check(`${p} is refused`, r.status === 404 && !r.body.includes("import"), r.status); }
-} catch (e) { check("the run finished", false, String(e.message).slice(0, 1500)); } finally {
+} catch (e) { check("the run finished", false, `${e.message} ${e.cause?.code ?? ""}`.slice(0, 1500)); } finally {
   if (viewer?.pid) { if (WINDOWS) spawnSync("taskkill", ["/pid", String(viewer.pid), "/t", "/f"]); else viewer.kill(); }
   await new Promise((r) => setTimeout(r, 500)); try { rmSync(box, { recursive: true, force: true, maxRetries: 5 }); } catch { console.log(`left behind: ${box}`); }
 }
