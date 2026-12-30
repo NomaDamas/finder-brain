@@ -1,4 +1,4 @@
-app/data/brain.json is derived from the ICBM 152 nonlinear symmetric 2009a template (read through nilearn 0.14).
+app/data/brain.json and app/blue/brain.bin.gz are derived from the ICBM 152 nonlinear symmetric 2009a template (read through nilearn 0.14).
 
 SPDX-License-Identifier: LicenseRef-HPND-MNI
 

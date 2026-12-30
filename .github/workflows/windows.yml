@@ -24,8 +24,16 @@ jobs:
           $app = Get-ChildItem "$env:LOCALAPPDATA\Programs\*\Dazzi.exe"
           "Installed in $($app.DirectoryName)"
           "NODE=$($app.DirectoryName)\resources\tools\node\node.exe" >> $env:GITHUB_ENV
+      - name: The blue look finds a place for any collection
+        shell: pwsh
+        run: |
+          & $env:NODE test/layout.mjs
+          exit $LASTEXITCODE
       - name: Draw and search made-up files
         shell: pwsh
+        env:
+          BROWSER: C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+          BROWSER_ARGS: --use-angle=d3d11-warp --ignore-gpu-blocklist --enable-unsafe-swiftshader
         run: |
           & $env:NODE test/smoke.mjs
           exit $LASTEXITCODE

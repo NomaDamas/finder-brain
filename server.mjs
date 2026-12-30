@@ -108,7 +108,7 @@ function search(q) {
   });
 }
 
-const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".gz": "application/gzip" };
 const server = createServer(async (req, res) => {
   const send = (code, type, body) => { res.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:" }); res.end(body); };
   // only a page served from here may read your files: another site cannot reach this address under its own name
@@ -116,7 +116,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://x"); if (req.method !== "GET") return send(405, "text/plain", "no");
   if (url.pathname === "/data/files.json") return send(200, TYPE[".json"], JSON.stringify(drawn));
   if (url.pathname === "/ask") { const q = (url.searchParams.get("q") ?? "").trim().slice(0, 400); if (!q || q.startsWith("-")) return send(200, TYPE[".json"], '{"evidence":[]}'); try { return send(200, TYPE[".json"], JSON.stringify({ evidence: await search(q) })); } catch (e) { console.error(e.message); return send(500, TYPE[".json"], '{"error":true}'); } }
-  let at; try { at = normalize(join(HERE, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname))); } catch { return send(400, "text/plain", "no"); }
+  let at; try { at = normalize(join(HERE, decodeURIComponent(url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname))); } catch { return send(400, "text/plain", "no"); }
   if (!at.startsWith(HERE + sep) || !TYPE[extname(at)] || !existsSync(at)) return send(404, "text/plain", "not found"); send(200, TYPE[extname(at)], readFileSync(at));
 });
 server.on("error", (e) => stop(e.code === "EADDRINUSE" ? `Port ${PORT} is in use. Try: ${RESTART}` : e.message));
