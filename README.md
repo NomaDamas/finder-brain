@@ -1,6 +1,6 @@
 # Finder brain
 
-Your files as a sunflower that turns into a brain. Ask a question and the files that match it light up.
+Your files and your AI chats as a sunflower that turns into a brain. Ask a question and what matches it lights up.
 
 It draws what [Dazzi](https://dazziapp.com/) has already read on your computer. This is a separate viewer, not a screen inside Dazzi.
 
@@ -16,26 +16,35 @@ You need a Mac with Apple silicon or a Windows PC (x64).
 
 Your browser opens with your own files in it. Nothing else has to be installed. To stop, press Control-C in that window or close it.
 
+## Add your AI chats
+
+Dazzi can read the chats that coding AIs keep on your computer: Claude Code, Codex, Gemini CLI, Antigravity and more. It can't read chats you had on claude.ai, chatgpt.com or a phone, because those are not stored on your computer.
+
+1. In Dazzi, open **Settings**, then **All Connections**, and connect **AI Sessions**. Choose which AIs it may read. Leave Dazzi open until it has read them.
+2. Start this viewer again. Every AI becomes a petal, and an area of the brain.
+
+To let the AIs look things up in each other's chats, open **Settings**, then **External Agent Access** in Dazzi, and connect each one there.
+
 ## Use it
 
 - Type a question and press Return. The first light takes a few seconds.
-- Click a file name to read the part that matched. Esc goes back.
+- Click a name to read the part that matched. Esc goes back.
 - Press B to switch between the flower and the brain.
-- Drag to turn it, scroll to zoom, point at a dot to see which file it is.
+- Drag to turn it, scroll to zoom, point at a dot to see which file or chat it is.
 
 ## What you are looking at
 
-- One bright dot is one file. The small dots around it are its paragraphs. A petal, or an area of the brain, is a folder.
-- With many files, only up to 1,200 are drawn, the newest of each folder. Questions still search all of them, and a match that was not drawn takes a dot of its folder.
-- The files that light up are search results, at most 8. No AI model writes an answer here. For an answer with sources, ask in Dazzi itself.
+- One bright dot is one file or one chat. The small dots around it are its paragraphs, or what was said. A petal, or an area of the brain, is a folder or an AI.
+- Only up to 1,200 files and chats are drawn, the newest of each folder and AI. Questions still search all of them, and a match that was not drawn takes a dot of its folder or AI.
+- What lights up are search results, at most 8. No AI model writes an answer here. For an answer with sources, ask in Dazzi itself.
 - The brain is a shape. Which folder lands in which area means nothing, and the light sweeping across is decoration.
 
 ## Your files
 
-- It reads the index Dazzi keeps on your computer. It doesn't open, change or copy your files, and it saves nothing.
+- It reads the index Dazzi keeps on your computer. It doesn't open, change or copy your files or chats, and it saves nothing.
 - The page is served to your own computer only, and it loads nothing from the internet.
 - Questions go to the search tool inside Dazzi, which follows your Dazzi settings.
-- Your file names are on the screen. Check them before you film it.
+- Your file names and the first words of your chats are on the screen. Check them before you film it.
 
 ## If it does not start
 
