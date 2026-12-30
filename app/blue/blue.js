@@ -162,7 +162,8 @@ const nameDot = files.map((f, i) => { for (let j = 0; j < f.n; j++) if (L.rnd[L.
 
 const dotOf = (i, k) => k === 4 || (k === 2 && L.rnd[T + i] > .86) ? nameDot[i] : T + i; // the sphere keeps its bright dots at the centre
 
-function setLit(list) { const on = lit.array; on.fill(0); for (const i of list) { on.fill(1, L.start[i], L.start[i] + files[i].n); on[T + i] = 1; } lit.needsUpdate = true; litLines.array.forEach((_, n) => { litLines.array[n] = on[lineDot[n]]; }); litLines.needsUpdate = true; }
+// a whole group gets less light than a few matches, or it burns out
+function setLit(list) { const on = lit.array, much = list.length > 20 ? .24 : 1; on.fill(0); for (const i of list) { on.fill(much, L.start[i], L.start[i] + files[i].n); on[T + i] = much; } lit.needsUpdate = true; litLines.array.forEach((_, n) => { litLines.array[n] = on[lineDot[n]]; }); litLines.needsUpdate = true; }
 const say = (html) => { $("#count").innerHTML = html; note = performance.now(); };
 
 const groups = data.folders.map((f, k) => ({ f, k, n: data.count[f], mine: files.flatMap((x, i) => x.folder === f ? [i] : []) })).sort((a, b) => b.n - a.n);
@@ -230,7 +231,7 @@ canvas.addEventListener("pointermove", (e) => { if (drag) { const dx = e.clientX
   if (mode !== "idle") return; const i = under(e.clientX, e.clientY); canvas.style.cursor = i < 0 ? "grab" : "pointer"; if (i === hover) return; hover = i; answered = real - 1; names(i < 0 ? [] : [{ i, sub: files[i].folder }]); });
 canvas.addEventListener("pointerup", () => { drag = null; if (moved < 5 && mode === "idle" && hover >= 0) open({ i: hover, folder: files[hover].folder, passages: files[hover].passages.slice(0, 3) }); else if (moved < 5) shut(); }); canvas.addEventListener("pointercancel", () => { drag = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (mode === "tour" || mode === "intro") return; goal.dist = clamp(goal.dist * Math.exp(e.deltaY * .0016), 2.2, 30); }, { passive: false });
-$("#ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) search(q); }); $("#q").addEventListener("input", () => { asked++; document.body.classList.remove("busy"); if (mode === "ask") clear(); }); $("#tour").onclick = start; $("#gold").onclick = () => { try { localStorage.look = "gold"; } catch { /* private window */ } };
+$("#ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) search(q); }); $("#q").addEventListener("input", () => { asked++; document.body.classList.remove("busy"); if (mode === "ask") clear(); }); $("#tour").onclick = start;
 addEventListener("keydown", (e) => { if (e.key === "Escape") { if (mode === "tour" || mode === "intro") finish(); else if (document.body.classList.contains("reading")) shut(); else { $("#q").blur(); $("#q").value = ""; asked++; document.body.classList.remove("busy"); clear(); } return; } if (document.activeElement === $("#q") || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key >= "1" && e.key <= "5") become(Number(e.key) - 1); else if (e.key.toLowerCase() === "t") start(); else if (e.key === "/") { e.preventDefault(); $("#q").focus(); } });
 
 // A slower computer gets fewer pixels until it keeps up.
