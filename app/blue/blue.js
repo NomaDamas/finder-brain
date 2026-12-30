@@ -5,6 +5,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { layout, SHAPES, h } from "./layout.js";
 import { at, D as LENGTH, HOLDS } from "./tour.js";
+import { placeNames } from "./names.js";
 
 // The blue look: every bright dot is one file or AI chat Dazzi has read, the small dots are its words, and the same dots form five shapes.
 // Nothing here is loaded from the internet. The other look is ../view.js.
@@ -178,7 +179,7 @@ function face() { if (shape) return; let best = -9; for (let y = 0; y < TAU; y +
 
 // Only part of a large index is drawn. A match that is not drawn takes over a dot of its group.
 function adopt(e, taken) { let i = byPath.get(e.path); if (i === undefined) { i = files.findLastIndex((f, n) => f.folder === e.folder && !taken.has(n)); if (i < 0) i = files.findLastIndex((_, n) => !taken.has(n)); byPath.delete(files[i].path); files[i] = { ...files[i], path: e.path, name: e.name }; byPath.set(e.path, i); } taken.add(i); return { ...e, i }; }
-async function search(q) { const me = ++asked; if (mode === "tour" || mode === "intro") finish(); shut(); document.body.classList.add("busy"); let r; try { r = await (await fetch(`../ask?q=${encodeURIComponent(q)}`)).json(); } catch { r = { error: true }; } if (me !== asked) return; document.body.classList.remove("busy");
+async function search(q) { const me = ++asked; if (mode === "tour" || mode === "intro") finish(); shut(); document.body.classList.add("busy"); say(`Searching ${data.total.toLocaleString("en")} ${ALL}…`); let r; try { r = await (await fetch(`../ask?q=${encodeURIComponent(q)}`)).json(); } catch { r = { error: true }; } if (me !== asked) return; document.body.classList.remove("busy");
   if (r.error || !r.evidence.length) { clear(); say(r.error ? "Dazzi's search did not answer. Is Dazzi set up?" : "Nothing matches that."); return; }
   const taken = new Set(r.evidence.map((e) => byPath.get(e.path)).filter((i) => i !== undefined)); found = r.evidence.map((e) => adopt(e, taken)); setLit(found.map((e) => e.i)); mode = "ask"; answered = real; goal.hot = 1; goal.dist = POSE[shape].dist * 1.06; goal.pitch = POSE[shape].pitch; face(); names(found.map((e, n) => ({ i: e.i, n: n + 1, sub: e.folder, go: () => open(e, n + 1) }))); say(`<b>${found.length}</b> ${found.length === 1 ? "source" : "sources"} in ${data.total.toLocaleString("en")} ${ALL}`); }
 function clear() { found = null; mode = "idle"; goal.hot = 0; shut(); names([]); $("#count").innerHTML = ""; }
@@ -187,12 +188,13 @@ function shut() { if (!document.body.classList.contains("reading")) return; docu
 
 let tags = [], settled = false; const SVG = "http://www.w3.org/2000/svg";
 function names(list) { $("#labels").innerHTML = ""; $("#wires").innerHTML = ""; settled = false; tags = list.map((l, k) => { const e = document.createElement(l.go ? "button" : "div"), w = document.createElementNS(SVG, "path"), c = document.createElementNS(SVG, "circle"); e.className = "tag"; e.innerHTML = `${l.n ? `<em>${l.n}</em>` : ""}<b>${esc(files[l.i].name)}</b><small>${esc(l.sub)}</small>`; if (l.go) e.onclick = l.go; c.setAttribute("r", 6); $("#labels").append(e); $("#wires").append(w, c); return { ...l, e, w, c, wide: e.offsetWidth, tall: e.offsetHeight, k }; }); }
-// names stand in two columns outside the matches, so that they cover neither the matches nor each other
-function placeNames(s) { if (!tags.length) return; const w = innerWidth, H = innerHeight, reading = document.body.classList.contains("reading") && w > 900, lo = w > 900 ? 262 : 14, hi = w - (reading ? 420 : 14); for (const t of tags) Object.assign(t, onScreen(dotOf(t.i, shape), shape, s));
-  if (!settled && !move && (Math.abs(goal.yaw - view.yaw) < .04 || real - answered > 1.4)) { [...tags].sort((a, b) => a.x - b.x).forEach((t, n) => { t.left = tags.length > 1 ? n < tags.length / 2 : t.x > w / 2; }); settled = true; } const xs = tags.map((t) => t.x), from = Math.min(...xs) - 44, to = Math.max(...xs) + 44;
-  for (const side of [true, false]) { const col = tags.filter((t) => Boolean(t.left) === side).sort((a, b) => a.y - b.y); let y = 92; for (const t of col) { t.at = Math.max(y, t.y - 20 - t.tall / 2); y = t.at + t.tall + 8; } y = H - 104; for (const t of [...col].reverse()) { t.at = Math.min(t.at, y - t.tall); y = t.at - 8; } }
-  for (const t of tags) { const d = t.left ? -1 : 1, x0 = Math.max(lo, Math.min(hi - t.wide, t.left ? Math.max(lo + 200, from) - t.wide : Math.min(hi - 200, to))), near = t.left ? x0 + t.wide : x0, y = t.at + t.tall / 2, o = settled ? clamp((real - answered - .25 - t.k * .06) * 5) : 0; t.e.style.transform = `translate(${x0.toFixed(1)}px,${t.at.toFixed(1)}px)`; t.e.style.opacity = o; t.w.setAttribute("d", `M${near} ${y}h${-d * 14}L${t.x} ${t.y}`); t.c.setAttribute("cx", t.x); t.c.setAttribute("cy", t.y); t.w.style.opacity = t.c.style.opacity = o * .7; } }
-
+let shownAt = 0, placedAt = 0;
+function showNames(s) { if (!tags.length) return; const w = innerWidth, reading = document.body.classList.contains("reading") && w > 900, soon = calm ? 1 : 1 - Math.exp(-(real - placedAt) * 12); placedAt = real; for (const t of tags) Object.assign(t, onScreen(dotOf(t.i, shape), shape, s));
+  if (move) { settled = false; for (const t of tags) t.at = t.px = null; } else if (!settled && (Math.abs(goal.yaw - view.yaw) < .04 || real - answered > 1.4)) { settled = true; shownAt = real; }
+  if (settled) placeNames(tags, { left: w > 900 ? 262 : 14, right: w - (reading ? 420 : 14), top: 92, bottom: innerHeight - 104 });
+  for (const t of tags) { const o = settled && t.at ? clamp((real - shownAt - t.k * .06) * 5) : 0; t.e.style.opacity = o; t.e.style.visibility = o ? "" : "hidden"; t.w.style.opacity = t.c.style.opacity = o * .7; if (!o) continue;
+    t.px ??= { ...t.at }; t.px.x += (t.at.x - t.px.x) * soon; t.px.y += (t.at.y - t.px.y) * soon; const { x, y } = t.px, r = x + t.wide, b = y + t.tall, m = y + t.tall / 2; t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    t.w.setAttribute("d", t.x > r ? `M${r} ${m}h${Math.min(14, (t.x - r) / 2)}L${t.x} ${t.y}` : t.x < x ? `M${x} ${m}h${-Math.min(14, (x - t.x) / 2)}L${t.x} ${t.y}` : `M${t.x} ${t.y < y ? y : b}L${t.x} ${t.y}`); t.c.setAttribute("cx", t.x); t.c.setAttribute("cy", t.y); } }
 // the tour: the shapes in turn, 17 seconds, the way the reel shows them, with the reader's own names
 const pen = document.createElement("canvas").getContext("2d"), wideOf = (t, f) => { pen.font = f; return pen.measureText(t).width; }, meet = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], mv = new THREE.Matrix4();
 function planTour() { const w = innerWidth, H = innerHeight; plan = HOLDS.map(([a, b, k]) => { const got = [], when = Array.from({ length: 7 }, (_, i) => at(a + (b - a + .08) * i / 6));
@@ -220,7 +222,7 @@ function step(dt) {
   if (mode === "intro" || mode === "tour") { const t = mode === "intro" ? (clock += dt) : (tour += dt); if (t >= (mode === "intro" ? INTRO : LENGTH)) finish(); else { const s = reel(t), b = reel(Math.max(0, t - SHUTTER)); s.expo *= mode === "tour" ? smooth(0, .3, t) : 1; render(s, b, 0); if (mode === "tour") tourNames(s); return; } }
   real += dt; const still = calm || tags.length || document.body.classList.contains("reading"); ease += ((still ? 0 : 1) - ease) * (1 - Math.exp(-dt * 5)); if (ease < .004) ease = 0; clock += dt * ease; const k = 1 - Math.exp(-dt * 3.4); if (!drag) goal.yaw += dt * .07 * ease; for (const p in goal) { const d = goal[p] - view[p]; view[p] = Math.abs(d) < 2e-4 ? goal[p] : view[p] + d * (p === "hot" ? 1 - Math.exp(-dt * 6) : k); }
   if (move) { move.e = Math.min(1, move.e + dt / (calm ? .01 : .8)); if (move.e === 1) { move = null; } } const e = move?.e ?? 1, s = { t: clock, from: move?.from ?? shape, to: shape, e, dist: view.dist * wideEnough() * (1 - .3 * Math.sin(Math.PI * e)), yaw: view.yaw, pitch: view.pitch, roll: view.roll, core: shape === 0 ? .3 * (1 - smooth(3, 4.6, view.dist)) : 0, expo: 1.12 + (shape === 0 ? .1 : 0), cable: real - cableAt < 2.1 ? 3.72 + real - cableAt : 0 };
-  const f = Math.min(1, SHUTTER / Math.max(dt, 1e-4)), was = before && before.from === s.from && before.to === s.to ? before : s, back = (p) => s[p] + (was[p] - s[p]) * f; render(s, { ...s, t: s.t - SHUTTER * ease, e: back("e"), dist: back("dist"), yaw: back("yaw"), pitch: back("pitch"), roll: back("roll") }, view.hot); before = s; now = s; placeNames(s); }
+  const f = Math.min(1, SHUTTER / Math.max(dt, 1e-4)), was = before && before.from === s.from && before.to === s.to ? before : s, back = (p) => s[p] + (was[p] - s[p]) * f; render(s, { ...s, t: s.t - SHUTTER * ease, e: back("e"), dist: back("dist"), yaw: back("yaw"), pitch: back("pitch"), roll: back("roll") }, view.hot); before = s; now = s; showNames(s); }
 let now = null, ease = 1;
 
 // ---- hands
@@ -231,7 +233,7 @@ canvas.addEventListener("pointermove", (e) => { if (drag) { const dx = e.clientX
   if (mode !== "idle") return; const i = under(e.clientX, e.clientY); canvas.style.cursor = i < 0 ? "grab" : "pointer"; if (i === hover) return; hover = i; answered = real - 1; names(i < 0 ? [] : [{ i, sub: files[i].folder }]); });
 canvas.addEventListener("pointerup", () => { drag = null; if (moved < 5 && mode === "idle" && hover >= 0) open({ i: hover, folder: files[hover].folder, passages: files[hover].passages.slice(0, 3) }); else if (moved < 5) shut(); }); canvas.addEventListener("pointercancel", () => { drag = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (mode === "tour" || mode === "intro") return; goal.dist = clamp(goal.dist * Math.exp(e.deltaY * .0016), 2.2, 30); }, { passive: false });
-$("#ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) search(q); }); $("#q").addEventListener("input", () => { asked++; document.body.classList.remove("busy"); if (mode === "ask") clear(); }); $("#tour").onclick = start;
+$("#ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) search(q); }); $("#q").addEventListener("input", () => { asked++; const busy = document.body.classList.contains("busy"); document.body.classList.remove("busy"); if (mode === "ask" || busy) clear(); }); $("#tour").onclick = start;
 addEventListener("keydown", (e) => { if (e.key === "Escape") { if (mode === "tour" || mode === "intro") finish(); else if (document.body.classList.contains("reading")) shut(); else { $("#q").blur(); $("#q").value = ""; asked++; document.body.classList.remove("busy"); clear(); } return; } if (document.activeElement === $("#q") || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key >= "1" && e.key <= "5") become(Number(e.key) - 1); else if (e.key.toLowerCase() === "t") start(); else if (e.key === "/") { e.preventDefault(); $("#q").focus(); } });
 
 // A slower computer gets fewer pixels until it keeps up.
