@@ -42,7 +42,7 @@ Your browser opens with your own files in it. Nothing else has to be installed. 
 - *Dazzi has not finished reading your files yet*: leave Dazzi open longer, then try again.
 - *Port 4791 is in use*: on a Mac, type `PORT=4800 ` before `bash`. On Windows, open Command Prompt in the folder, type `set PORT=4800`, then `start.bat`.
 
-Tested with Dazzi 0.10.0 and 0.10.4 on macOS 27. A later version of Dazzi may store its index differently.
+Tested with Dazzi 0.10.0 and 0.10.4 on macOS 27, and 0.10.4 on Windows Server 2025 (x64). A later version of Dazzi may store its index differently.
 
 ## License
 
