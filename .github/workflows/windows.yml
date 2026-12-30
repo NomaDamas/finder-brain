@@ -1,0 +1,30 @@
+name: windows
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Without Dazzi, start.bat says what to install
+        shell: cmd
+        run: |
+          set NO_OPEN=1
+          call start.bat > said.txt
+          type said.txt
+          findstr /c:"Dazzi was not found" said.txt
+      - name: Install Dazzi
+        shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP\dazzi.exe" https://dazziapp.com/download/windows
+          Get-AuthenticodeSignature "$env:RUNNER_TEMP\dazzi.exe" | Format-List Status, SignerCertificate
+          (Get-Item "$env:RUNNER_TEMP\dazzi.exe").VersionInfo.ProductVersion
+          Start-Process "$env:RUNNER_TEMP\dazzi.exe" -ArgumentList "/S" -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Dazzi\resources\tools" | Select-Object Name
+      - name: Draw and search made-up files
+        shell: pwsh
+        run: |
+          & "$env:LOCALAPPDATA\Programs\Dazzi\resources\tools\node\node.exe" test/smoke.mjs
+          exit $LASTEXITCODE
